@@ -260,6 +260,13 @@ def parse_command_line(args: list[str], with_wine: bool):
         " (default: run command once)",
     )
 
+    general.add_argument(
+        "--enable-userns",
+        dest="enable_userns",
+        action="store_true",
+        help="Allow nested user namespaces in the sandbox"
+    )
+
     return parser.parse_args(args)
 
 
@@ -356,7 +363,11 @@ def create_bwrap_argv(config):
     argv = ArgvBuilder()
 
     argv.add("bwrap")
-    argv.add("--disable-userns")
+
+    # Nested user namespaces
+    if not config.enable_userns:
+        argv.add("--disable-userns")
+
     argv.add("--die-with-parent")
 
     # Hostname
